@@ -240,22 +240,31 @@ Tests de la lógica de agenda: `cd backend && npm test`.
 
 ## Despliegue en Cloudflare
 
-```bash
-cd backend
-npx wrangler d1 create turnero-db      # copiar el database_id a wrangler.jsonc
-npm run db:schema:remote && npm run db:seed:remote
-npx wrangler secret put JWT_SECRET
-npm run db:migrate:remote              # solo si la base es anterior a las API keys
-# CORS_ORIGIN en wrangler.jsonc = URL del frontend
-npm run deploy
+Desplegado en **https://turnero-frontend.davidcete96.workers.dev** (API en
+`https://turnero-backend.davidcete96.workers.dev/api`). Para volver a
+desplegar después de cambios:
 
-cd ../frontend
-VITE_API_URL=https://<backend>.workers.dev/api npm run build
-npx wrangler deploy
+```bash
+npx wrangler login        # una sola vez (o CLOUDFLARE_API_TOKEN en el entorno)
+npm run deploy
 ```
 
-Antes de usarlo con datos reales: cambiar las contraseñas de los usuarios
-de prueba (o no cargar `seed.sql`).
+`scripts/deploy.mjs` hace todo y se puede correr las veces que haga falta:
+
+- crea la base D1 `turnero-db` si no existe (su id queda en `backend/wrangler.jsonc`);
+- la primera vez carga `schema.sql` + `seed.sql` y **cambia las contraseñas de los
+  usuarios de prueba por unas al azar**, que muestra una sola vez (las del seed son
+  públicas); `npm run deploy -- --nuevas-contrasenas` las vuelve a generar;
+  después solo aplica las migraciones pendientes;
+- carga **solo los pacientes ficticios** (`demo-patients.ficticios.json`):
+  `demo-patients.local.json` nunca se sube;
+- crea el secreto `JWT_SECRET` si falta;
+- despliega el backend, compila el frontend apuntando a él (con el botón de
+  ejemplo en **±7 días**, por el límite diario de escrituras del plan gratis de D1),
+  lo despliega y deja el CORS del backend limitado a la URL del frontend.
+
+El frontend se sirve desde un Worker con los archivos de `dist/` incrustados
+(no usa los *static assets* de Workers, cuya subida falla detrás de algunos proxys).
 
 ## API keys e integración con sistemas externos
 

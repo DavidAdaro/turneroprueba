@@ -33,6 +33,9 @@ import { orderSummary } from '../components/OrderFields';
 import { ROW_COLORS, STATUS, addDays, age, isoDate, longDate, today, viewerUrl, whatsappLink } from '../utils';
 
 
+// Días hacia atrás y adelante que carga el botón de ejemplo (en la nube, menos: ver scripts/deploy.mjs).
+const DEMO_DAYS = Number(import.meta.env.VITE_DEMO_DAYS) || 90;
+
 const CARE_COLORS = { AMB: '#6aa84f', INT: '#3d85c6', GUA: '#cc4125' };
 const CARE_LABELS = { AMB: 'Ambulatorio', INT: 'Internado', GUA: 'Guardia' };
 
@@ -140,11 +143,10 @@ export default function Turnero() {
       return 0;
     }
   })();
-  // Turnos ficticios día por día, de 90 días atrás a 90 días adelante.
+  // Turnos ficticios día por día, de DEMO_DAYS días atrás a DEMO_DAYS adelante.
   const loadDemo = async () => {
     setError('');
-    const DEMO_DAYS = 90;
-    const days = Array.from({ length: DEMO_DAYS * 2 + 1 }, (_, i) => addDays(today(), i - DEMO_DAYS)); // 90 días atrás y 90 adelante
+    const days = Array.from({ length: DEMO_DAYS * 2 + 1 }, (_, i) => addDays(today(), i - DEMO_DAYS));
     let created = 0;
     try {
       for (const [i, d] of days.entries()) {
@@ -207,11 +209,11 @@ export default function Turnero() {
           {can('admin') && (
             <button
               className="flex items-center gap-1 rounded bg-sky-700 px-2 py-1 hover:bg-sky-600 disabled:opacity-60"
-              title={ownPatients ? 'Agrega turnos de todas las especialidades, de 90 días atrás a 90 días adelante, solo con los pacientes de backend/demo-patients.local.json' : 'Falta backend/demo-patients.local.json: crealo y corré npm run setup'}
+              title={ownPatients ? `Agrega turnos de todas las especialidades, de ${DEMO_DAYS} días atrás a ${DEMO_DAYS} días adelante, con los pacientes de la demo` : 'Falta backend/demo-patients.local.json: crealo y corré npm run setup'}
               disabled={!!progress}
               onClick={loadDemo}
             >
-              <Sparkles size={14} /> {progress ? `Cargando… ${progress}` : ownPatients ? `Cargar turnos de ejemplo (${ownPatients} pacientes, ±90 días)` : 'Cargar turnos de ejemplo (faltan mis pacientes)'}
+              <Sparkles size={14} /> {progress ? `Cargando… ${progress}` : ownPatients ? `Cargar turnos de ejemplo (${ownPatients} pacientes, ±${DEMO_DAYS} días)` : 'Cargar turnos de ejemplo (faltan mis pacientes)'}
             </button>
           )}
         </div>
@@ -471,7 +473,7 @@ export default function Turnero() {
         </table>
         {data && rows.length === 0 && (
           <p className="py-10 text-center text-white/50">
-            No hay turnos este día.{can('admin') ? ' Podés cargar turnos de ejemplo (±90 días) con el botón de arriba.' : ''}
+            No hay turnos este día.{can('admin') ? ` Podés cargar turnos de ejemplo (±${DEMO_DAYS} días) con el botón de arriba.` : ''}
           </p>
         )}
       </div>

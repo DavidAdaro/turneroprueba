@@ -18,7 +18,7 @@
       "binding": "DB",
       "database_name": "turnero-db",
       // Reemplazar por el id que devuelve `wrangler d1 create turnero-db`.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "f56effde-e27f-4d49-a2ad-39f9ec7ea46a"
     }
   ]
 }

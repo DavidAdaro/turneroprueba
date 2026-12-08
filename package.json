@@ -8,7 +8,8 @@
     "solo-mis-pacientes": "node scripts/setup.mjs --solo-propios",
     "borrar-turnos": "node scripts/setup.mjs --borrar-turnos",
     "start": "node scripts/start.mjs",
-    "stop": "node scripts/stop.mjs"
+    "stop": "node scripts/stop.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "engines": {
     "node": ">=18"
